@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡品牌可视化数据分析报告</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;padding:20px}
+.header{background:linear-gradient(90deg,#1e3c72,#2a5298);color:#fff;padding:25px 0;border-radius:10px;margin-bottom:30px;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.card{border-radius:15px;box-shadow:0 6px 15px rgba(0,0,0,.1);margin-bottom:30px;border:none;overflow:hidden}
+.card-header{background:linear-gradient(90deg,#4b6cb7,#182848);color:#fff;font-weight:600;padding:15px 20px;border-bottom:none}
+.table-container{overflow-x:auto;max-height:500px;overflow-y:auto}
+table{min-width:100%;border-collapse:separate;border-spacing:0}
+th{background-color:#2c3e50;color:#fff;position:sticky;top:0;z-index:10}
+td,th{padding:12px 15px;text-align:center;border:1px solid #e0e0e0}
+tr:nth-child(even){background-color:#f8f9fa}
+tr:hover{background-color:#e9f7fe;transition:background-color .3s}
+.btn-download{background:linear-gradient(90deg,#00b09b,#96c93d);border:none;border-radius:50px;padding:12px 25px;font-weight:600;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.1);transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+.btn-download:hover{transform:translateY(-3px);box-shadow:0 6px 15px rgba(0,0,0,.2)}
+.footer{text-align:center;margin-top:30px;color:#6c757d;font-size:.9rem}
+.highlight{background-color:#fff9c4!important;font-weight:bold}
+.negative{color:#e53935}
+.positive{color:#43a047}
+.instructions{background-color:#e3f2fd;border-radius:10px;padding:20px;margin-bottom:25px}
+.chart-box{position:relative;height:400px;padding:15px;background:#fff}
+.chart-box-tall{position:relative;height:460px;padding:15px;background:#fff}
+.swot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.swot-card{border-radius:12px;padding:15px;color:#fff}
+.swot-s{background:linear-gradient(135deg,#11998e,#38ef7d)}
+.swot-w{background:linear-gradient(135deg,#eb3349,#f45c43)}
+.swot-o{background:linear-gradient(135deg,#2193b0,#6dd5ed)}
+.swot-t{background:linear-gradient(135deg,#8e2de2,#4a00e0)}
+.swot-card h5{margin-bottom:8px}
+.swot-card ul{margin-bottom:0;padding-left:18px;font-size:.92rem}
+.insight{background:#fff;border-left:4px solid #4b6cb7;padding:12px 16px;border-radius:6px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header text-center">
+    <h1><i class="fas fa-mug-hot me-2"></i>咖啡品牌可视化数据分析报告</h1>
+    <p class="lead">瑞幸 · 星巴克 · 幸运咖 · 库迪 · Manner · Tims ｜ 窄门餐眼 / 浙商证券，截至 2025-04</p>
+  </div>
+
+  <div class="instructions">
+    <h4><i class="fas fa-info-circle me-2"></i>报告说明</h4>
+    <p>基于咖啡.xlsx 与浙商证券《餐饮月度专题》250519 构建。含净开店柱图、六品牌客单价期望趋势单图、两张数据表（支持搜索+导出Excel）、核心结论摘要、SWOT分析。</p>
+  </div>
+
+  <!-- 摘要卡片 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-clipboard-list me-2"></i>报告摘要 · 核心结论</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="insight" style="border-left-color:#1e3c72;">
+            <b>① 拓店"一超多档"分化</b><br>瑞幸净增1474家居首，库迪仅+5家、Tims -1家，尾部停摆。<br><small class="text-muted">来源：表1 净开店趋势表</small>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="insight" style="border-left-color:#43a047;">
+            <b>② 仅幸运咖客单未崩</b><br>21个月期望均值+0.24%，六品牌唯一为正，下沉抗跌性最强。<br><small class="text-muted">来源：表2 品牌期望趋势表·均值列</small>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="insight" style="border-left-color:#e53935;">
+            <b>③ 瑞幸量价背离最显著</b><br>开店最多（1474家）但客单跌最深（25-04达-23.2%），以价换量。<br><small class="text-muted">来源：表1 + 表2 瑞幸行</small>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="insight" style="border-left-color:#f39c12;">
+            <b>④ 库迪进入守盘期</b><br>净增仅5家，客单期望锁在-11%左右，既不扩店也未修复价格。<br><small class="text-muted">来源：表1 库迪行 + 表2 库迪均值</small>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="insight" style="border-left-color:#9b59b6;">
+            <b>⑤ Manner 受单月异常值拖累</b><br>2024-01 单月骤降至-23.0%，拉高均值至-4.22%；剔除后中枢约-3%。<br><small class="text-muted">来源：表2 Manner 逐月值</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图1 净开店 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-chart-bar me-2"></i>图1 · 近3月净增门店绝对值与增幅</div>
+    <div class="chart-box"><canvas id="storeChart"></canvas></div>
+  </div>
+
+  <!-- 图2 六品牌期望趋势 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-chart-line me-2"></i>图2 · 六品牌客单价期望趋势（2023-08 ~ 2025-04）</div>
+    <div class="chart-box-tall"><canvas id="trendChart"></canvas></div>
+  </div>
+
+  <!-- 表1 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-store me-2"></i>表1 · 净开店趋势表（近3月）</div>
+    <div class="card-body">
+      <input type="text" class="form-control mb-3 search-input" placeholder="搜索表格内容..." style="width:300px;">
+      <div class="table-container">
+        <table class="table table-striped table-hover" id="storeTrendTable">
+          <thead><tr><th>品牌</th><th>近3月净增门店绝对值</th><th>近3月净开店增幅</th></tr></thead>
+          <tbody>
+            <tr><td>瑞幸咖啡</td><td class="positive highlight">1474</td><td class="positive">7%</td></tr>
+            <tr><td>星巴克</td><td class="positive">49</td><td class="positive">1%</td></tr>
+            <tr><td>幸运咖</td><td class="positive">296</td><td class="positive">9%</td></tr>
+            <tr><td>库迪咖啡</td><td>5</td><td>0%</td></tr>
+            <tr><td>Manner</td><td class="positive">161</td><td class="positive">9%</td></tr>
+            <tr><td>Tims</td><td class="negative">-1</td><td class="negative">0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center mt-4"><button class="btn-download" onclick="exportTable('storeTrendTable','净开店趋势表')"><i class="fas fa-file-excel me-2"></i>导出净开店趋势表</button></div>
+    </div>
+  </div>
+
+  <!-- 表2 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-chart-line me-2"></i>表2 · 品牌期望趋势表（2023-08 ~ 2025-04）</div>
+    <div class="card-body">
+      <input type="text" class="form-control mb-3 search-input" placeholder="搜索表格内容..." style="width:300px;">
+      <div class="table-container">
+        <table class="table table-striped table-hover" id="expectTable">
+          <thead><tr><th>品牌</th><th>23-08</th><th>23-09</th><th>23-10</th><th>23-11</th><th>23-12</th><th>24-01</th><th>24-02</th><th>24-03</th><th>24-04</th><th>24-05</th><th>24-06</th><th>24-07</th><th>24-08</th><th>24-09</th><th>24-10</th><th>24-11</th><th>24-12</th><th>25-01</th><th>25-02</th><th>25-03</th><th>25-04</th><th>均值</th></tr></thead>
+          <tbody>
+            <tr><td>瑞幸咖啡</td><td class="negative">-6.8%</td><td class="negative">-8.4%</td><td class="negative">-11.5%</td><td class="positive">4.4%</td><td class="negative">-9.2%</td><td class="negative">-14.2%</td><td class="negative">-14.9%</td><td class="negative">-17.0%</td><td class="negative">-18.2%</td><td class="negative">-18.8%</td><td class="negative">-19.3%</td><td class="negative">-19.5%</td><td class="negative">-20.3%</td><td class="negative">-20.4%</td><td class="negative">-20.9%</td><td class="negative">-21.9%</td><td class="negative">-22.3%</td><td class="negative">-23.0%</td><td class="negative">-24.6%</td><td class="negative">-23.0%</td><td class="negative highlight">-23.2%</td><td class="negative">-16.81%</td></tr>
+            <tr><td>星巴克</td><td class="negative">-1.1%</td><td class="negative">-1.6%</td><td class="negative">-2.1%</td><td class="negative">-2.3%</td><td class="negative">-2.2%</td><td class="negative">-2.5%</td><td class="negative">-3.1%</td><td class="negative">-2.8%</td><td class="negative">-2.9%</td><td class="negative">-3.1%</td><td class="negative">-3.2%</td><td class="negative">-3.5%</td><td class="negative">-3.7%</td><td class="negative">-3.7%</td><td class="negative">-3.9%</td><td class="negative">-6.8%</td><td class="negative">-6.7%</td><td class="negative">-6.2%</td><td class="negative">-6.1%</td><td class="negative">-6.0%</td><td class="negative">-5.9%</td><td class="negative">-3.78%</td></tr>
+            <tr><td>幸运咖</td><td class="negative">-0.1%</td><td class="positive">1.8%</td><td class="positive">3.1%</td><td class="positive">7.3%</td><td class="positive">8.7%</td><td class="positive">7.1%</td><td class="positive">4.3%</td><td class="negative">-1.8%</td><td class="negative">-4.2%</td><td class="positive">4.5%</td><td class="positive">4.0%</td><td class="positive">3.9%</td><td class="positive">3.1%</td><td class="positive">2.8%</td><td class="positive">1.7%</td><td class="negative">-9.6%</td><td class="negative">-4.9%</td><td class="negative">-4.3%</td><td class="negative">-4.6%</td><td class="negative">-8.9%</td><td class="negative">-8.8%</td><td class="positive highlight">0.24%</td></tr>
+            <tr><td>库迪咖啡</td><td class="negative">-0.3%</td><td class="negative">-2.3%</td><td class="negative">-5.7%</td><td class="negative">-6.0%</td><td class="negative">-17.6%</td><td class="negative">-14.1%</td><td class="negative">-13.8%</td><td class="negative">-14.1%</td><td class="negative">-12.5%</td><td class="negative">-12.2%</td><td class="negative">-12.2%</td><td class="negative">-12.1%</td><td class="negative">-12.1%</td><td class="negative">-12.0%</td><td class="negative">-12.0%</td><td class="negative">-11.8%</td><td class="negative">-12.0%</td><td class="negative">-11.9%</td><td class="negative">-11.6%</td><td class="negative">-11.4%</td><td class="negative">-11.1%</td><td class="negative">-10.90%</td></tr>
+            <tr><td>Manner</td><td class="negative">-1.0%</td><td class="negative">-2.2%</td><td class="negative">-2.6%</td><td class="negative">-1.6%</td><td class="negative">-1.3%</td><td class="negative">-23.0%</td><td class="negative">-1.2%</td><td class="negative">-1.8%</td><td class="negative">-2.0%</td><td class="negative">-3.0%</td><td class="negative">-3.9%</td><td class="negative">-4.4%</td><td class="negative">-4.8%</td><td class="negative">-4.9%</td><td class="negative">-4.9%</td><td class="negative">-4.9%</td><td class="negative">-4.4%</td><td class="negative">-4.3%</td><td class="negative">-4.0%</td><td class="negative">-4.0%</td><td class="negative">-4.4%</td><td class="negative">-4.22%</td></tr>
+            <tr><td>Tims</td><td class="negative">-2.4%</td><td class="negative">-2.1%</td><td class="negative">-2.2%</td><td class="negative">-2.2%</td><td class="negative">-2.9%</td><td class="negative">-3.2%</td><td class="negative">-2.9%</td><td class="negative">-2.7%</td><td class="negative">-1.8%</td><td class="negative">-2.0%</td><td class="negative">-1.9%</td><td class="negative">-1.8%</td><td class="negative">-2.0%</td><td class="negative">-2.0%</td><td class="negative">-2.4%</td><td class="negative">-3.4%</td><td class="negative">-3.3%</td><td class="negative">-3.3%</td><td class="negative">-3.3%</td><td class="negative">-2.3%</td><td class="negative">-2.3%</td><td class="negative">-2.50%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center mt-4"><button class="btn-download" onclick="exportTable('expectTable','品牌期望趋势表')"><i class="fas fa-file-excel me-2"></i>导出期望趋势表</button></div>
+    </div>
+  </div>
+
+  <!-- 数据解读 -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-lightbulb me-2"></i>数据解读</div>
+    <div class="card-body">
+      <div class="insight"><b>拓店分化：</b>近3月瑞幸净增1474家（+7%）绝对量碾压；幸运咖、Manner增幅同为9%但基数小；库迪仅+5家、Tims -1家，尾部停摆。行业从"全员狂奔"进入"头部挤兑尾部"。</div>
+      <div class="insight"><b>价格/期望趋势：</b>除幸运咖均值微正（+0.24%）外，其余五家期望全为负。瑞幸从-6.8%下探至-23.2%，价格战对客单压制最深；库迪长期锁在-11%~-12%；星巴克、Tims跌幅温和。</div>
+      <div class="insight"><b>量价背离：</b>瑞幸"开店最多+客单跌最狠"=以价换量抢份额；幸运咖"开店快+客单稳"=蜜雪下沉红利仍在；库迪"不开店+客单深跌"=价格战边际失效。</div>
+    </div>
+  </div>
+
+  <!-- SWOT -->
+  <div class="card">
+    <div class="card-header"><i class="fas fa-th me-2"></i>六品牌 SWOT 分析</div>
+    <div class="card-body">
+      <div class="swot-grid">
+        <div class="swot-card swot-s"><h5><i class="fas fa-check-circle me-1"></i>S 优势</h5><ul><li>瑞幸：规模+数字化，1474家/3月验证执行力</li><li>星巴克：品牌溢价，客单跌幅最小</li><li>幸运咖：蜜雪供应链下沉，期望均值唯一为正</li><li>Manner：精品平价心智，增幅9%</li></ul></div>
+        <div class="swot-card swot-w"><h5><i class="fas fa-times-circle me-1"></i>W 劣势</h5><ul><li>瑞幸/库迪：客单深跌，利润承压</li><li>库迪：近3月净增仅5家，扩张失速</li><li>Tims：净关店，中国模型未跑通</li></ul></div>
+        <div class="swot-card swot-o"><h5><i class="fas fa-arrow-up me-1"></i>O 机会</h5><ul><li>下沉+加盟制仍有空间</li><li>现制咖啡替代速溶</li><li>星巴克/精品派可打"非价格"体验牌</li></ul></div>
+        <div class="swot-card swot-t"><h5><i class="fas fa-exclamation-triangle me-1"></i>T 威胁</h5><ul><li>价格战常态化，全行业客单同比持续为负</li><li>瑞幸规模反噬：店多→单店稀释</li><li>窄门口径存在统计误差</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><p>咖啡品牌可视化数据分析报告 &copy; 2025 | 数据源：咖啡.xlsx + 浙商证券《餐饮月度专题》250519</p></div>
+</div>
+
+<script>
+/* 导出Excel */
+function exportTable(id,name){
+  const wb=XLSX.utils.table_to_book(document.getElementById(id),{sheet:name});
+  XLSX.writeFile(wb,name+'.xlsx');
+}
+
+/* 搜索框 */
+document.querySelectorAll('.search-input').forEach(function(input){
+  input.addEventListener('keyup',function(){
+    var filter=input.value.toLowerCase();
+    var table=input.nextElementSibling.querySelector('table');
+    table.querySelectorAll('tbody tr').forEach(function(row){
+      var show=false;
+      row.querySelectorAll('td').forEach(function(cell){ if(cell.textContent.toLowerCase().indexOf(filter)>-1) show=true; });
+      row.style.display=show?'':'none';
+    });
+  });
+});
+
+/* 图1 净开店柱图 */
+new Chart(document.getElementById('storeChart'),{
+  type:'bar',
+  data:{
+    labels:['瑞幸','星巴克','幸运咖','库迪','Manner','Tims'],
+    datasets:[
+      {label:'净增绝对值',data:[1474,49,296,5,161,-1],backgroundColor:['#1e3c72','#2a5298','#4b6cb7','#96c93d','#00b09b','#e53935']},
+      {label:'增幅',type:'line',data:[7,1,9,0,9,0],borderColor:'#e53935',backgroundColor:'#e53935',borderWidth:2,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    scales:{
+      y:{title:{display:true,text:'净增门店（家）'}},
+      y1:{position:'right',title:{display:true,text:'增幅（%）'},grid:{drawOnChartArea:false}}
+    }
+  }
+});
+
+/* 图2 六品牌期望趋势 单图六线 */
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{
+    labels:['23-08','23-09','23-10','23-11','23-12','24-01','24-02','24-03','24-04','24-05','24-06','24-07','24-08','24-09','24-10','24-11','24-12','25-01','25-02','25-03','25-04'],
+    datasets:[
+      {label:'瑞幸',data:[-6.8,-8.4,-11.5,4.4,-9.2,-14.2,-14.9,-17.0,-18.2,-18.8,-19.3,-19.5,-20.3,-20.4,-20.9,-21.9,-22.3,-23.0,-24.6,-23.0,-23.2],borderColor:'#1e3c72',borderWidth:2,pointRadius:2,tension:0.3},
+      {label:'星巴克',data:[-1.1,-1.6,-2.1,-2.3,-2.2,-2.5,-3.1,-2.8,-2.9,-3.1,-3.2,-3.5,-3.7,-3.7,-3.9,-6.8,-6.7,-6.2,-6.1,-6.0,-5.9],borderColor:'#e53935',borderWidth:2,pointRadius:2,tension:0.3},
+      {label:'幸运咖',data:[-0.1,1.8,3.1,7.3,8.7,7.1,4.3,-1.8,-4.2,4.5,4.0,3.9,3.1,2.8,1.7,-9.6,-4.9,-4.3,-4.6,-8.9,-8.8],borderColor:'#43a047',borderWidth:2,pointRadius:2,tension:0.3},
+      {label:'库迪',data:[-0.3,-2.3,-5.7,-6.0,-17.6,-14.1,-13.8,-14.1,-12.5,-12.2,-12.2,-12.1,-12.1,-12.0,-12.0,-11.8,-12.0,-11.9,-11.6,-11.4,-11.1],borderColor:'#f39c12',borderWidth:2,pointRadius:2,tension:0.3},
+      {label:'Manner',data:[-1.0,-2.2,-2.6,-1.6,-1.3,-23.0,-1.2,-1.8,-2.0,-3.0,-3.9,-4.4,-4.8,-4.9,-4.9,-4.9,-4.4,-4.3,-4.0,-4.0,-4.4],borderColor:'#9b59b6',borderWidth:2,pointRadius:2,tension:0.3},
+      {label:'Tims',data:[-2.4,-2.1,-2.2,-2.2,-2.9,-3.2,-2.9,-2.7,-1.8,-2.0,-1.9,-1.8,-2.0,-2.0,-2.4,-3.4,-3.3,-3.3,-3.3,-2.3,-2.3],borderColor:'#34495e',borderWidth:2,pointRadius:2,tension:0.3}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{position:'top'},
+      tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+': '+ctx.parsed.y+'%';}}}
+    },
+    scales:{
+      y:{title:{display:true,text:'客单价期望同比（%）'},grid:{color:'rgba(0,0,0,0.08)'}},
+      x:{grid:{display:false}}
+    }
+  }
+});
+</script>
+</body>
+</html>
